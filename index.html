@@ -110,7 +110,7 @@ const sb=supabase.createClient('https://bsustbkoxkqdrytltviz.supabase.co','sb_pu
 const $=s=>document.querySelector(s),v=id=>($('#'+id)||{value:''}).value.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'৳'+Number(n).toLocaleString('en-IN');
-const GOLD_VISIBLE_COUNT=4;
+const GOLD_VISIBLE_COUNT=13;
 const GOLD_SHARES=[0.48,0.28,0.12,0.12];
 let _toastTimer=null;
 const T=m=>{const t=$('#t');t.textContent=trs(m);t.style.display='block';clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>t.style.display='none',3200)};
@@ -250,7 +250,7 @@ rooms:()=>{const o=D.o.map(x=>x.level);return `<div class=c>🪙 কয়েন
  return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(355 75% ${70-i*4.5}%)"><div><b>${RNH(l)}</b> <span class=tag>${op?(o.length==S.room_prices.length?'Completed':'Opened'):av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(fee(p,l))} = <b>${fmt(p+fee(p,l))}</b></span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openRoom(${l},event)">ওপেন</button>`:'')}</div>`}).join('')},
 gold:()=>{const prices=(S&&Array.isArray(S.room_prices)&&S.room_prices.length)?S.room_prices:[250,350,496,993,1986,3972,7685,15371,30741,61481,122962,245925,491849];
  const goList=(D.go||[]).map(x=>x.level);
- return `<div class=c>🪙 কয়েন: <b>${W.coins}</b> <span class=m style="display:block;margin-top:4px">গোল্ডেন: ৪ লেভেল আপলাইন কমিশন (৪৮% / ২৮% / ১২% / ১২%) হোল্ডিং কমিশনে জমা হয়; অযোগ্য অংশ অ্যাডমিন ফান্ডে যায়। প্রথম ৪টি ঘরের মূল্য উন্মুক্ত।</span></div>`+prices.map((p,i)=>{const l=i+1,op=goList.includes(l),vis=l<=GOLD_VISIBLE_COUNT,av=vis&&!op&&(l==1||goList.includes(l-1));
+ return `<div class=c>🪙 কয়েন: <b>${W.coins}</b> <span class=m style="display:block;margin-top:4px">গোল্ডেন: ৪ লেভেল আপলাইন কমিশন (৪৮% / ২৮% / ১২% / ১২%) হোল্ডিং কমিশনে জমা হয়; অযোগ্য অংশ অ্যাডমিন ফান্ডে যায়। সব ১৩টি ঘর উন্মুক্ত।</span></div>`+prices.map((p,i)=>{const l=i+1,op=goList.includes(l),vis=l<=GOLD_VISIBLE_COUNT,av=vis&&!op&&(l==1||goList.includes(l-1));
   if(!vis){
    return `<div class="r gold-locked-price" style="border-left:7px solid hsl(43 88% ${66-i*3.2}%)"><div><b>${GNH(l)}</b> <span class=tag>Coming Soon</span><br><span class=m>পরবর্তীতে ওপেনিং হবে • প্রাইস গোপন</span></div><span class=soon-pill>🔒 শীঘ্রই আসছে</span></div>`;
   }
