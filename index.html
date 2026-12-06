@@ -103,6 +103,13 @@ svg.gd .tw{animation:icT 1.5s ease-in-out infinite}svg.gd .tw2{animation:icT 1.5
 @keyframes gdF{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}
 @keyframes gdW{from{transform:scaleY(.75) translateY(1px)}to{transform:scaleY(1.06)}}
 @media(prefers-reduced-motion:reduce){svg.gd *{animation:none!important}}
+
+.ptree{text-align:center}.pn{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:6px 10px;margin:3px;min-width:78px}
+.pn b{font-size:13px}.pn small{font-size:12px;color:var(--mut)}.pn.me{border-color:#12b76a;background:rgba(18,183,106,.1)}.pn.ghost{opacity:.55;border-style:dashed}
+.pbr{display:flex;gap:8px;margin-top:16px;border-top:2px solid #7c5cff;position:relative}
+.pbr:before{content:"";position:absolute;left:50%;top:-16px;height:14px;border-left:2px solid #7c5cff}
+.pcol{flex:1;padding-top:12px;position:relative}.pcol:before{content:"";position:absolute;left:50%;top:0;height:12px;border-left:2px solid #7c5cff}
+.plab{font-size:12px;font-weight:700;margin-bottom:4px;line-height:1.3}.ptot{font-size:12px;font-weight:800;color:#0a7a45;margin-top:4px}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -177,7 +184,7 @@ async function data(){lastF=Date.now();const q=t=>sb.from(t).select('*');
  if(me.role==='admin'){[D.u,D.d,D.w,D.l,D.o,D.go]=await Promise.all([rows(q('profiles')),rows(q('deposits').order('id',{ascending:false})),rows(q('withdrawals').order('id',{ascending:false})),rows(q('ledger').order('id',{ascending:false}).limit(500)),rows(q('room_openings')),gq('gold_openings')])}
  else{[D.d,D.w,D.l,D.o,D.go,D.t]=await Promise.all([rows(q('deposits').order('id',{ascending:false})),rows(q('withdrawals').order('id',{ascending:false})),rows(q('ledger').order('id',{ascending:false}).limit(100)),rows(q('room_openings')),gq('gold_openings'),rows(sb.rpc('my_team'))]);
   W=(await sb.from('wallets').select('*').single()).data}
- D.pl=await gq('platinum_openings');D.inc=await incomeOf(me.member_id);D.pg=await recentGlobal()}
+ D.pl=await gq('platinum_openings');D.pls=await platLedger();D.inc=await incomeOf(me.member_id);D.pg=await recentGlobal()}
 
 async function go(x,ev){
  if(busy)return;
@@ -245,7 +252,7 @@ home:()=>{const link=location.origin+location.pathname+'#'+me.member_id,t=D.t||[
  const picker=`<div class=av-grid>${PRESET_AVATARS.map(a=>`<button type=button class="av-btn${me.avatar===a.src?' pick':''}" onclick="pickPresetAvatar('${a.id}',event)"><img src="${a.src}" alt="${a.name}"><span>${a.label}</span></button>`).join('')}</div>`;
  return `<div class=c><div style="display:flex;gap:12px;align-items:center">${avt(me.avatar,me.full_name)}<div><h3 style="margin:0">${esc(me.full_name)}</h3><p class=m style="margin:0">UID: <b>${me.member_id}</b>, স্পনসর ${esc(me.sponsor_id||'-')}</p></div></div><p class=m style="margin:8px 0 2px">ক্যারেক্টার প্রোফাইল ছবি বেছে নিন (৩ মেয়ে ও ৩ ছেলে):</p>${picker}<p class=m>আপনার রেফারেল লিংক</p><div class=lk>${esc(link)}</div><button class=b onclick="cp('${esc(link)}')">লিংক কপি করুন</button></div>
  <div class=g><div class=c><span class=m>👤 সরাসরি রেফারেল</span><b class=n>${t.filter(x=>x.lvl==1).length}</b></div><div class=c><span class=m>👥 মোট টিম (১৩ লেভেল)</span><b class=n>${t.length}</b></div><div class=c><span class=m>🪙 ব্যবহারযোগ্য কয়েন</span><b class=n>${W.coins}</b></div><div class=c><span class=m>⏳ পেন্ডিং কমিশন</span><b class=n>${W.pending_commission}</b></div></div>
- ${S.payout_enabled?'':'<div class=w>ডেমো মোড: কমিশন পেআউট বন্ধ আছে।</div>'}${incCard(D.inc,'আমার মোট আয় (কোথা থেকে কত)')}<button class=b style="display:block;width:calc(100% - 20px);margin:10px;background:#c1121f;color:#fff" onclick="go('help',event)">🎧 হেল্পলাইন (কাস্টমার সার্ভিস ডেস্ক)</button>`},
+ ${S.payout_enabled?'':'<div class=w>ডেমো মোড: কমিশন পেআউট বন্ধ আছে।</div>'}${incCard(D.inc,'আমার মোট আয় (কোথা থেকে কত)')}<div class=c style="text-align:center;border:2px dashed var(--bd)"><div style="font-size:34px">🚀✨</div><b>নতুন কিছু আসছে...</b><br><span class=m>⏳ শীঘ্রই আসছে — আমাদের পরবর্তী নতুন সুবিধার জন্য অপেক্ষা করুন</span></div><button class=b style="display:block;width:calc(100% - 20px);margin:10px;background:#c1121f;color:#fff" onclick="go('help',event)">🎧 হেল্পলাইন (কাস্টমার সার্ভিস ডেস্ক)</button>`},
 rooms:()=>{const o=D.o.map(x=>x.level);return `<div class=c>🪙 কয়েন: <b>${W.coins}</b></div>`+S.room_prices.map((p,i)=>{const l=i+1,op=o.includes(l),av=!op&&(l==1||o.includes(l-1));
  return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(355 75% ${70-i*4.5}%)"><div><b>${RNH(l)}</b> <span class=tag>${op?(o.length==S.room_prices.length?'Completed':'Opened'):av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(fee(p,l))} = <b>${fmt(p+fee(p,l))}</b></span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openRoom(${l},event)">ওপেন</button>`:'')}</div>`}).join('')},
 gold:()=>{const prices=(S&&Array.isArray(S.room_prices)&&S.room_prices.length)?S.room_prices:[250,350,496,993,1986,3972,7685,15371,30741,61481,122962,245925,491849];
@@ -340,6 +347,7 @@ const EN=[['গোল্ডেন কয়েন','Golden Coin'],['গোল্
 ['এই UID পাওয়া যায়নি','UID not found'],['ব্লক/আনব্লক','Block/Unblock'],['UID দিয়ে ব্লক / আনব্লক','Block / Unblock by UID'],['সদস্যের UID লিখুন (যেমন TL1001)','Enter member UID (e.g. TL1001)'],['খুঁজুন','Search'],['অ্যাকাউন্ট ব্লক করা আছে','Account is blocked'],['অ্যাকাউন্ট সক্রিয়','Account is active'],['আনব্লক করুন','Unblock'],['ব্লক করুন','Block'],['বর্তমানে ব্লক করা সদস্য','Currently blocked members'],['কেউ ব্লক নেই','No one is blocked'],
 ['গ্লোবাল অরবিট','Global Orbit'],['গ্লোবাল কমেট','Global Comet'],['গ্লোবাল কম্পাস','Global Compass'],['গ্লোবাল হরাইজন','Global Horizon'],['গ্লোবাল ব্রিজ','Global Bridge'],['গ্লোবাল জেট','Global Jet'],['গ্লোবাল নেটওয়ার্ক','Global Network'],['গ্লোবাল গ্লোব','Global Globe'],['গ্লোবাল ভোল্ট','Global Volt'],['গ্লোবাল স্যাটার্ন','Global Saturn'],['গ্লোবাল নোভা','Global Nova'],['গ্লোবাল ইনফিনিটি','Global Infinity'],['গ্লোবাল ইউনিভার্স','Global Universe'],['প্লাটিনাম (গ্লোবাল)','Platinum (Global)'],['শীঘ্রই আসছে — নিচের ঘরগুলো পরবর্তীতে ওপেন হবে','Coming soon — the rooms below will open later'],
 ['আমার মোট আয় (কোথা থেকে কত)','My total income (by source)'],['এই সদস্যের মোট আয় (কোথা থেকে কত)','Total income of this member (by source)'],['🥈 সিলভার থেকে','🥈 From Silver'],['🥇 গোল্ডেন থেকে','🥇 From Golden'],['💎 প্লাটিনাম থেকে','💎 From Platinum'],['সর্বমোট আয়','Total income'],['সাম্প্রতিক গ্লোবাল ইনকাম (সবার জন্য উন্মুক্ত)','Recent global income (public)'],
+['নতুন কিছু আসছে...','Something new is coming...'],['আমাদের পরবর্তী নতুন সুবিধার জন্য অপেক্ষা করুন','Stay tuned for our next new feature'],['⬅️ ফিরে যান','⬅️ Back'],['আপনি','You'],['অপেক্ষায়','Waiting'],['সরাসরি ডাউনলাইন (১০%)','Direct downline (10%)'],['২য় স্তর (৬.৬৭%)','2nd level (6.67%)'],['গ্লোবাল পুল (র‍্যান্ডম)','Global pool (random)'],
 ].sort((a,b)=>b[0].length-a[0].length);
 function trs(s){return lang==='en'?EN.reduce((a,p)=>a.split(p[0]).join(p[1]),String(s)):s}
 function tr(){const w=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))n.nodeValue=trs(n.nodeValue);document.querySelectorAll('#app [placeholder]').forEach(e=>e.placeholder=trs(e.placeholder))}
@@ -386,15 +394,31 @@ const openPlat=(l,ev)=>act(rpc('open_platinum_room',{p_level:l}).then(async ok=>
 async function incomeOf(mid){try{const r=await sb.rpc('member_income_summary',{p_mid:mid});return r.error?null:((r.data||[])[0]||null)}catch(e){return null}}
 async function recentGlobal(){try{const r=await sb.rpc('platinum_recent_global',{p_limit:15});return r.error?[]:(r.data||[])}catch(e){return []}}
 const incCard=(x,t)=>!x?'':`<div class=c><h4 style="margin:0 0 6px">📊 ${t}</h4><div class=g><div class=c><span class=m>🥈 সিলভার থেকে</span><b class=n>${fmt(x.silver)}</b></div><div class=c><span class=m>🥇 গোল্ডেন থেকে</span><b class=n>${fmt(x.gold)}</b></div><div class=c><span class=m>💎 প্লাটিনাম থেকে</span><b class=n>${fmt(x.platinum)}</b></div><div class=c><span class=m>💰 সর্বমোট আয়</span><b class=n>${fmt(x.total)}</b></div></div></div>`;
+let platSel=null;
+const selPlat=l=>{platSel=l;R();try{window.scrollTo(0,0)}catch(e){}};
+const PER=c=>`<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><circle cx="12" cy="8" r="4.6" fill="${c}"/><path d="M3 22c0-5.2 4-8.4 9-8.4s9 3.2 9 8.4z" fill="${c}"/></svg>`;
+async function platLedger(){try{const r=await sb.from('ledger').select('*').in('type',['platinum_holding_commission','platinum_global_income']).order('id',{ascending:false}).limit(400);return r.error?[]:(r.data||[])}catch(e){return[]}}
+const platDetail=(l,p)=>{
+ const rows=(D.pls||[]).filter(x=>String(x.note||'').indexOf('Platinum L'+l+' ')===0);
+ const g1=rows.filter(x=>/Upline 1/.test(x.note)),g2=rows.filter(x=>/Upline 2/.test(x.note)),gg=rows.filter(x=>x.type==='platinum_global_income');
+ const sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);
+ const node=x=>`<div class=pn><span>${PER('#7c5cff')}</span><b>${esc(x.source_member_id||'—')}</b><small>${fmt(x.amount)}</small></div>`;
+ const ghost=`<div class="pn ghost"><span>${PER('#b8b0e8')}</span><b>?</b><small>অপেক্ষায়</small></div>`;
+ const col=(t,arr)=>`<div class=pcol><div class=plab>${t}</div>${arr.length?arr.slice(0,6).map(node).join('')+(arr.length>6?`<div class=m>+${arr.length-6} জন আরও</div>`:''):ghost+ghost}<div class=ptot>মোট ${fmt(sum(arr))}</div></div>`;
+ return `<div class=c style="text-align:center"><button class="b x" style="float:left" onclick="selPlat(null)">⬅️ ফিরে যান</button><h3 style="margin:0">${PNH(l)}</h3><p class=m style="margin:4px 0 0">ঘরের রেট ${fmt(p)} • এই ঘর থেকে আপনার আয়ের উৎস (UID সহ)</p></div>
+<div class=c><div class=ptree><div class="pn me"><span>${PER('#12b76a')}</span><b>আপনি</b><small>${esc(me.member_id)}</small></div>
+<div class=pbr>${col('🤝 সরাসরি ডাউনলাইন (১০%)',g1)}${col('🌳 ২য় স্তর (৬.৬৭%)',g2)}${col('🎲 গ্লোবাল পুল (র‍্যান্ডম)',gg)}</div></div>
+<p class=m style="margin-top:8px;line-height:1.5">প্রতিটি মানুষ-আইকনের নিচে UID লেখা আছে — যার ঘর ওপেন থেকে আপনার আয় এসেছে। ফাঁকা (?) জায়গা মানে এখনো আয় আসেনি। আয় নিশ্চিত নয়।</p></div>`};
 V.plat=()=>{
  if(!S||!S.platinum_enabled)return V.platSoon();
  const prices=(Array.isArray(S.platinum_prices)&&S.platinum_prices.length)?S.platinum_prices:PLAT_DEF;
+ if(platSel&&prices[platSel-1])return platDetail(platSel,prices[platSel-1]);
  const vis=+S.platinum_visible||4,pl=(D.pl||[]).map(x=>x.level);
- const head=`<div class=c>🪙 কয়েন: <b>${W.coins}</b><span class=m style="display:block;margin-top:6px;line-height:1.55">💎 <b>প্লাটিনাম (গ্লোবাল ইনকাম):</b> ঘর ওপেন করলে ঘরের টাকার ১০% সরাসরি আপলাইন ও ৬.৬৭% তার উপরের আপলাইন (যোগ্য না হলে পরের জন, শেষে গ্লোবাল পুল) পায়। বাকি ৮৩.৩৩% গ্লোবাল পুলে যায় — ওই ঘর বা তার চেয়ে বড় প্লাটিনাম ঘর ওপেন করা সদস্যদের মধ্য থেকে <b>যেকোনো একজন র‍্যান্ডমলি</b> পান (রেফার ছাড়াও)। কে পেল তা নিচে সবাই দেখতে পারবেন। আয় নিশ্চিত নয়।</span></div>`;
+ const head=`<div class=c>🪙 কয়েন: <b>${W.coins}</b><span class=m style="display:block;margin-top:6px;line-height:1.55">💎 <b>প্লাটিনাম (গ্লোবাল ইনকাম):</b> ঘর ওপেন করলে ঘরের টাকার ১০% সরাসরি আপলাইন ও ৬.৬৭% তার উপরের আপলাইন (যোগ্য না হলে পরের জন, শেষে গ্লোবাল পুল) পায়। বাকি ৮৩.৩৩% গ্লোবাল পুলে যায় — ওই ঘর বা তার চেয়ে বড় প্লাটিনাম ঘর ওপেন করা সদস্যদের মধ্য থেকে <b>যেকোনো একজন র‍্যান্ডমলি</b> পান (রেফার ছাড়াও)। কে পেল তা নিচে সবাই দেখতে পারবেন। কোনো ঘরের নামে ট্যাপ করলে ভেতরে আয়ের উৎস দেখা যাবে। আয় নিশ্চিত নয়।</span></div>`;
  const rooms=prices.map((p,i)=>{const l=i+1,op=pl.includes(l),isv=l<=vis,av=isv&&!op&&(l==1||pl.includes(l-1));
   if(!isv)return `<div class="r gold-locked-price" style="border-left:7px solid hsl(${252+i*3} 70% ${64-i*1.6}%)"><div><b>${PNH(l)}</b> <span class=tag>Coming Soon</span><br><span class=m>পরবর্তীতে ওপেনিং হবে • প্রাইস গোপন</span></div><span class=soon-pill>🔒 শীঘ্রই আসছে</span></div>`;
   const f=platFee(p);
-  return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(${252+i*3} 70% ${64-i*1.6}%)"><div><b>${PNH(l)}</b> <span class=tag>${op?'Opened':av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(f)} = <b>${fmt(p+f)}</b></span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openPlat(${l},event)">ওপেন</button>`:'')}</div>`}).join('');
+  return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(${252+i*3} 70% ${64-i*1.6}%)"><div onclick="selPlat(${l})" style="cursor:pointer"><b>${PNH(l)}</b> <span class=tag>${op?'Opened':av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(f)} = <b>${fmt(p+f)}</b> • 👆 ভেতরে দেখুন</span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openPlat(${l},event)">ওপেন</button>`:'')}</div>`}).join('');
  const rg=(D.pg||[]).length?`<div class=c><h4 style="margin:0 0 6px">🎲 সাম্প্রতিক গ্লোবাল ইনকাম (সবার জন্য উন্মুক্ত)</h4>${D.pg.map(x=>`<div style="border-bottom:1px solid var(--bd);padding:5px 0"><span class=m>${dt(x.created_at)}</span><br><b>${esc(x.full_name)}</b> (${esc(x.member_id)}) — <b>${fmt(x.amount)}</b></div>`).join('')}</div>`:'';
  return head+rooms+rg};
 const openGold=(l,ev)=>act(rpc('open_gold_room',{p_level:l}).then(async ok=>{if(ok)T(GN(l)+' ওপেন হয়েছে');return ok}),ev);
