@@ -410,15 +410,15 @@ const platDetail=(l,p)=>{
 <div class=pbr>${col('🤝 সরাসরি ডাউনলাইন (১০%)',g1)}${col('🌳 ২য় স্তর (৬.৬৭%)',g2)}${col('🎲 গ্লোবাল পুল (র‍্যান্ডম)',gg)}</div></div>
 <p class=m style="margin-top:8px;line-height:1.5">প্রতিটি মানুষ-আইকনের নিচে UID লেখা আছে — যার ঘর ওপেন থেকে আপনার আয় এসেছে। ফাঁকা (?) জায়গা মানে এখনো আয় আসেনি। আয় নিশ্চিত নয়।</p></div>`};
 V.plat=()=>{
- if(!S||!S.platinum_enabled)return V.platSoon();
+ const live=!!(S&&S.platinum_enabled);
  const prices=(Array.isArray(S.platinum_prices)&&S.platinum_prices.length)?S.platinum_prices:PLAT_DEF;
  if(platSel&&prices[platSel-1])return platDetail(platSel,prices[platSel-1]);
  const vis=+S.platinum_visible||4,pl=(D.pl||[]).map(x=>x.level);
- const head=`<div class=c>🪙 কয়েন: <b>${W.coins}</b><span class=m style="display:block;margin-top:6px;line-height:1.55">💎 <b>প্লাটিনাম (গ্লোবাল ইনকাম):</b> ঘর ওপেন করলে ঘরের টাকার ১০% সরাসরি আপলাইন ও ৬.৬৭% তার উপরের আপলাইন (যোগ্য না হলে পরের জন, শেষে গ্লোবাল পুল) পায়। বাকি ৮৩.৩৩% গ্লোবাল পুলে যায় — ওই ঘর বা তার চেয়ে বড় প্লাটিনাম ঘর ওপেন করা সদস্যদের মধ্য থেকে <b>যেকোনো একজন র‍্যান্ডমলি</b> পান (রেফার ছাড়াও)। কে পেল তা নিচে সবাই দেখতে পারবেন। কোনো ঘরের নামে ট্যাপ করলে ভেতরে আয়ের উৎস দেখা যাবে। আয় নিশ্চিত নয়।</span></div>`;
- const rooms=prices.map((p,i)=>{const l=i+1,op=pl.includes(l),isv=l<=vis,av=isv&&!op&&(l==1||pl.includes(l-1));
+ const head=`<div class=c>🪙 কয়েন: <b>${W.coins}</b><span class=m style="display:block;margin-top:6px;line-height:1.55">💎 <b>প্লাটিনাম (গ্লোবাল ইনকাম):</b> ঘর ওপেন করলে ঘরের টাকার ১০% সরাসরি আপলাইন ও ৬.৬৭% তার উপরের আপলাইন (যোগ্য না হলে পরের জন, শেষে গ্লোবাল পুল) পায়। বাকি ৮৩.৩৩% গ্লোবাল পুলে যায় — ওই ঘর বা তার চেয়ে বড় প্লাটিনাম ঘর ওপেন করা সদস্যদের মধ্য থেকে <b>যেকোনো একজন র‍্যান্ডমলি</b> পান (রেফার ছাড়াও)। কে পেল তা নিচে সবাই দেখতে পারবেন। কোনো ঘরের নামে ট্যাপ করলে ভেতরে আয়ের উৎস দেখা যাবে। আয় নিশ্চিত নয়।</span></div>${live?'':'<div class=w>⏳ প্লাটিনাম শীঘ্রই আসছে — এখন সব ঘরের রেট দেখা যাবে, কিন্তু ওপেন করা যাবে না (লক করা)।</div>'}`;
+ const rooms=prices.map((p,i)=>{const l=i+1,op=pl.includes(l),isv=!live||l<=vis,av=live&&isv&&!op&&(l==1||pl.includes(l-1));
   if(!isv)return `<div class="r gold-locked-price" style="border-left:7px solid hsl(${252+i*3} 70% ${64-i*1.6}%)"><div><b>${PNH(l)}</b> <span class=tag>Coming Soon</span><br><span class=m>পরবর্তীতে ওপেনিং হবে • প্রাইস গোপন</span></div><span class=soon-pill>🔒 শীঘ্রই আসছে</span></div>`;
   const f=platFee(p);
-  return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(${252+i*3} 70% ${64-i*1.6}%)"><div onclick="selPlat(${l})" style="cursor:pointer"><b>${PNH(l)}</b> <span class=tag>${op?'Opened':av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(f)} = <b>${fmt(p+f)}</b> • 👆 ভেতরে দেখুন</span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openPlat(${l},event)">ওপেন</button>`:'')}</div>`}).join('');
+  return `<div class="r${op?' opened-row':''}" style="border-left:7px solid hsl(${252+i*3} 70% ${64-i*1.6}%)"><div onclick="selPlat(${l})" style="cursor:pointer"><b>${PNH(l)}</b> <span class=tag>${op?'Opened':av?'Available':'Locked'}</span><br><span class=m>${fmt(p)} + ফি ${fmt(f)} = <b>${fmt(p+f)}</b> • 👆 ভেতরে দেখুন</span></div>${op?`<span class=chk>✓ অ্যাক্টিভ</span>`:(av?`<button class=b onclick="openPlat(${l},event)">ওপেন</button>`:(live?'':'<span class=soon-pill>🔒 লক</span>'))}</div>`}).join('');
  const rg=(D.pg||[]).length?`<div class=c><h4 style="margin:0 0 6px">🎲 সাম্প্রতিক গ্লোবাল ইনকাম (সবার জন্য উন্মুক্ত)</h4>${D.pg.map(x=>`<div style="border-bottom:1px solid var(--bd);padding:5px 0"><span class=m>${dt(x.created_at)}</span><br><b>${esc(x.full_name)}</b> (${esc(x.member_id)}) — <b>${fmt(x.amount)}</b></div>`).join('')}</div>`:'';
  return head+rooms+rg};
 const openGold=(l,ev)=>act(rpc('open_gold_room',{p_level:l}).then(async ok=>{if(ok)T(GN(l)+' ওপেন হয়েছে');return ok}),ev);
