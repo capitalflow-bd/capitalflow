@@ -159,8 +159,10 @@ svg.gd .tw{animation:icT 1.5s ease-in-out infinite}svg.gd .tw2{animation:icT 1.5
 @media(prefers-reduced-motion:reduce){.rci svg,.tdy{animation:none}
 .nj{position:absolute;right:10px;top:10px;font-size:12px;font-weight:800;color:#39ff88;text-shadow:0 0 6px #39ff88;animation:njg 1.6s ease-in-out infinite}
 @keyframes njg{0%,100%{opacity:1;text-shadow:0 0 7px #39ff88}50%{opacity:.5;text-shadow:0 0 1px #39ff88}}
-.jdb{background:none;border:0;padding:0 4px;margin-left:4px;font-size:13px;cursor:pointer;vertical-align:middle}
-.jdt{font-size:12px;color:#f5c542;font-weight:700}
+.hh,.jdp{position:relative}
+.jdw{position:absolute;top:8px;right:8px;z-index:3}
+.jdb{width:26px;height:26px;border-radius:50%;border:1px solid rgba(245,197,66,.6);background:rgba(0,0,0,.25);color:#f5c542;font-size:14px;line-height:1;padding:0;cursor:pointer}
+.jdt{display:none;position:absolute;right:0;top:32px;white-space:nowrap;background:var(--card);border:1px solid #f5c542;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#f5c542;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .tdy.tdr{border-color:#ff3b3b;color:#ff4d4d;background:rgba(255,59,59,.12)}}
 
 .hh{position:relative;overflow:hidden;background:linear-gradient(150deg,#0e7a49 0%,#06331f 55%,#041f13 100%);border:1px solid rgba(255,215,94,.5);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 50px rgba(245,197,66,.07);color:#f3fff7}
@@ -466,8 +468,8 @@ const fTotal=()=>{const st=D.fs,i=D.fi;if(st&&st.total_income!=null)return +st.t
 const fToday=()=>{const st=D.fs,v=(st&&st.today_income!=null)?st.today_income:D.ft;return v==null?'':`<span class="tdy tdr">💰 আজকের আয় ${fmt(v)}</span>`};
 const nj=v=>(+v>0)?`<span class=nj>+${+v}</span>`:'';
 const jdate=iso=>{try{return iso?new Date(iso).toLocaleDateString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric'}):''}catch(e){return''}};
-const jdb=iso=>iso?`<button type=button class=jdb onclick="jdShow(this,'${esc(iso)}')" title="জয়েনিং ডেট">📅</button><span class=jdt></span>`:'';
-function jdShow(b,iso){const t=b.nextElementSibling;if(!t)return;t.textContent=t.textContent?'':' জয়েনিং: '+jdate(iso)}
+const jdb=iso=>iso?`<span class=jdw><button type=button class=jdb onclick="jdShow(this,'${esc(iso)}')" aria-label="জয়েনিং ডেট">▾</button><span class=jdt></span></span>`:'';
+function jdShow(b,iso){const t=b.nextElementSibling;if(!t)return;if(t.style.display==='block'){t.style.display='none';return}t.textContent='জয়েনিং: '+jdate(iso);t.style.display='block'}
 const fJoined=()=>{const st=D.fs;if(st&&st.joined_at)return st.joined_at;const m=String(D.f&&D.f.mid||'').toUpperCase();const u=(D.u||[]).find(x=>String(x.member_id).toUpperCase()===m);if(u&&u.created_at)return u.created_at;const t=(D.t||[]).find(x=>String(x.mid).toUpperCase()===m);return t&&(t.created_at||t.joined_at)||null};
 const nz=x=>x==null?'—':x;
 const findCard=(c,x,st,td)=>{if(!c&&!x&&!st)return'';const k=Object.assign({},c||{}),i=Object.assign({},x||{});
@@ -478,7 +480,7 @@ const findCard=(c,x,st,td)=>{if(!c&&!x&&!st)return'';const k=Object.assign({},c|
  const tdy=today==null?'':`<div class=c style="margin-top:8px;text-align:center"><span class=m>💰 আজকের আয় (বাংলাদেশ সময়)</span><br><b class=n>${fmt(today)}</b></div>`;
  return `<div class=c><h4 style="margin:0 0 6px">📊 ঘর ও আয় (কোথা থেকে কত)</h4>${tb(['ধাপ','ঘর আপডেট','আয়'],[['🥈 সিলভার',nz(k.silver),hasI?fmt(i.silver):'—'],['🥇 গোল্ডেন',nz(k.gold),hasI?fmt(i.gold):'—'],['💎 প্লাটিনাম',nz(k.plat),hasI?fmt(i.platinum):'—'],['<b>💰 সর্বমোট</b>','<b>'+nz(sm)+'</b>','<b>'+(hasI?fmt(i.total):'—')+'</b>']])}</div>`};
 async function findM(ev){await runAction(async()=>{fu=v('fq').toUpperCase();D.f=((await sb.rpc('lookup_member',{p_mid:fu})).data||[])[0]||null;D.fa=D.f?(await sb.rpc('member_avatar',{p_mid:fu})).data:null;D.fi=D.f?await incomeOf(fu):null;D.fc=D.f?await memberCounts(fu):null;D.fs=D.f?await memberStats(fu):null;D.ft=D.f?await memberToday(fu):null;R()},ev)}
-V.find=()=>`<div class=c><input id=fq placeholder="UID লিখুন (যেমন TL1001)" value="${esc(fu)}"><button class=b onclick="findM(event)">দেখুন</button></div>${D.f?`<div class=c><div style="display:flex;gap:12px;align-items:center">${avt(D.fa,D.f.fname)}<div><h3 style="margin:0">${esc(D.f.fname)}</h3><p class=m style="margin:0">UID ${esc(D.f.mid)}${jdb(fJoined())}, স্পনসর ${esc(D.f.sponsor||'-')}</p>${fToday()}</div></div></div><div class=g>${[['সরাসরি রেফার',D.f.direct_cnt],['মোট টিম',D.f.team_cnt],['সিলভার ওপেন',D.f.rooms+'/'+S.room_prices.length],['মোট ইনকাম (সর্বমোট)',fmt(fTotal())]]
+V.find=()=>`<div class=c><input id=fq placeholder="UID লিখুন (যেমন TL1001)" value="${esc(fu)}"><button class=b onclick="findM(event)">দেখুন</button></div>${D.f?`<div class="c jdp"><div style="display:flex;gap:12px;align-items:center">${avt(D.fa,D.f.fname)}<div><h3 style="margin:0">${esc(D.f.fname)}</h3><p class=m style="margin:0">UID ${esc(D.f.mid)}${jdb(fJoined())}, স্পনসর ${esc(D.f.sponsor||'-')}</p>${fToday()}</div></div></div><div class=g>${[['সরাসরি রেফার',D.f.direct_cnt],['মোট টিম',D.f.team_cnt],['সিলভার ওপেন',D.f.rooms+'/'+S.room_prices.length],['মোট ইনকাম (সর্বমোট)',fmt(fTotal())]]
 .map(a=>`<div class=c><span class=m>${a[0]}</span><b class=n>${a[1]}</b></div>`).join('')}</div>${findCard(D.fc,D.fi,D.fs,D.ft)}`:(fu?'<div class=c>এই UID পাওয়া যায়নি</div>':'')}`;
 V.help=()=>`<div class=c><h4 style="margin:0">🎧 হেল্পলাইন (কাস্টমার সার্ভিস ডেস্ক)</h4><p class=m>শুধু লেখা ও ছবি। ৩ মিনিট পর আবার পাঠানো যাবে।</p><textarea id=hm rows=4 style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit" placeholder="আপনার সমস্যা লিখুন"></textarea><button type=button class="b x pb" onclick="pst('hm')">📋 পেস্ট</button><input type=file accept="image/*" onchange="pic(this)"><button class=b onclick="hsend(event)">মেসেজ পাঠান</button></div><div class=c>${(D.h||[]).map(x=>`<div style="border-bottom:1px solid var(--bd);padding:6px 0"><span class=m>${dt(x.created_at)}</span><br>${esc(x.message)}${okimg(x.image)?`<br><img src="${x.image}" style="max-width:100%;border-radius:8px">`:''}${x.reply?`<br><b>উত্তর:</b> ${esc(x.reply)}`:''}</div>`).join('')||'<span class=m>কোনো মেসেজ নেই</span>'}</div>`;
 
